@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Café Nour – Menu (Practice project)</title>
+<!-- Practice project: sample content only. Built with HTML, CSS and JavaScript. -->
+<style>
+  :root { --bg:#faf6f0; --card:#fff; --ink:#2b2118; --muted:#7a6a5a; --brand:#a4592a; --line:#eadfd2; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:var(--brand); color:#fff; padding:22px 16px 18px; text-align:center; }
+  header h1 { margin:0; font-size:1.7rem; }
+  header p { margin:4px 0 12px; opacity:.9; }
+  .lang { background:#fff; color:var(--brand); border:0; border-radius:20px; padding:6px 16px; font-weight:700; cursor:pointer; }
+  nav { position:sticky; top:0; z-index:5; background:var(--bg); display:flex; gap:8px; overflow-x:auto; padding:10px 12px; border-bottom:1px solid var(--line); }
+  nav button { flex:0 0 auto; border:1px solid var(--line); background:var(--card); color:var(--ink); padding:8px 16px; border-radius:20px; font-size:.95rem; cursor:pointer; }
+  nav button.on { background:var(--brand); color:#fff; border-color:var(--brand); }
+  main { max-width:720px; margin:0 auto; padding:14px 12px 90px; }
+  .item { display:flex; justify-content:space-between; gap:12px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:13px 15px; margin-bottom:10px; }
+  .item b { display:block; }
+  .item small { color:var(--muted); }
+  .price { color:var(--brand); font-weight:700; white-space:nowrap; }
+  h2 { font-size:1.15rem; margin:24px 0 10px; }
+  .offer { background:#fff3dc; border:1px dashed #d9a441; border-radius:12px; padding:11px 14px; margin-bottom:8px; }
+  .branch { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 15px; margin-bottom:8px; }
+  .branch small { color:var(--muted); display:block; }
+  .note { text-align:center; color:var(--muted); font-size:.82rem; margin-top:22px; }
+  .bar { position:fixed; bottom:0; left:0; right:0; display:flex; gap:8px; padding:10px 12px; background:var(--bg); border-top:1px solid var(--line); }
+  .bar a { flex:1; text-align:center; padding:12px; border-radius:10px; color:#fff; text-decoration:none; font-weight:700; }
+  .call { background:var(--brand); } .wa { background:#1f9d55; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">كافيه نور</h1>
+  <p id="tag">قائمة الطعام</p>
+  <button class="lang" id="lang" type="button">English</button>
+</header>
+<nav id="tabs"></nav>
+<main>
+  <div id="list"></div>
+  <h2 id="hOff">العروض</h2><div id="offers"></div>
+  <h2 id="hBr">الفروع</h2><div id="branches"></div>
+  <p class="note" id="note"></p>
+</main>
+<div class="bar">
+  <a class="call" id="call" href="tel:+200000000000">اتصل بنا</a>
+  <a class="wa" id="wa" href="https://wa.me/200000000000">واتساب</a>
+</div>
+
+<script>
+  // Sample data only (Practice project)
+  var T = {
+    ar: { title:"كافيه نور", tag:"قائمة الطعام", all:"الكل", off:"العروض", br:"الفروع", cur:"ج.م", call:"اتصل بنا", wa:"واتساب", lang:"English",
+          note:"مشروع تدريبي: المحتوى والأسعار والأرقام للتجربة فقط." },
+    en: { title:"Café Nour", tag:"Menu", all:"All", off:"Offers", br:"Branches", cur:"EGP", call:"Call us", wa:"WhatsApp", lang:"العربية",
+          note:"Practice project: content, prices and numbers are samples only." }
+  };
+  var CATS = { hot:{ar:"مشروبات ساخنة",en:"Hot drinks"}, cold:{ar:"مشروبات باردة",en:"Cold drinks"},
+               sand:{ar:"ساندوتشات",en:"Sandwiches"}, dess:{ar:"حلويات",en:"Desserts"} };
+  var ITEMS = [
+    {c:"hot", ar:"قهوة تركي", en:"Turkish coffee", p:35},
+    {c:"hot", ar:"كابتشينو", en:"Cappuccino", p:55},
+    {c:"hot", ar:"شاي بالنعناع", en:"Mint tea", p:25},
+    {c:"cold", ar:"آيس لاتيه", en:"Iced latte", p:65},
+    {c:"cold", ar:"عصير ليمون بالنعناع", en:"Lemon mint juice", p:45},
+    {c:"cold", ar:"سموذي مانجو", en:"Mango smoothie", p:60},
+    {c:"sand", ar:"ساندوتش جبنة رومي", en:"Cheese sandwich", p:70},
+    {c:"sand", ar:"ساندوتش دجاج مشوي", en:"Grilled chicken sandwich", p:95},
+    {c:"dess", ar:"براونيز", en:"Brownies", p:50},
+    {c:"dess", ar:"كنافة بالقشطة", en:"Kunafa with cream", p:65}
+  ];
+  var OFFERS = [ {ar:"مشروب ساخن + براونيز بسعر 70", en:"Hot drink + brownies for 70"}, {ar:"خصم 10% للطلبة", en:"10% student discount"} ];
+  var BRANCHES = [ {ar:"الفرع الأول – وسط البلد", en:"Branch 1 – Downtown", h:{ar:"يوميًا 9 ص – 12 م",en:"Daily 9 AM – 12 AM"}},
+                   {ar:"الفرع الثاني – الحي الجامعي", en:"Branch 2 – University area", h:{ar:"يوميًا 10 ص – 1 ص",en:"Daily 10 AM – 1 AM"}} ];
+
+  var lang = "ar", cat = "all";
+  var $ = function (id) { return document.getElementById(id); };
+
+  function render() {
+    var t = T[lang];
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    $("title").textContent = t.title; $("tag").textContent = t.tag; $("lang").textContent = t.lang;
+    $("hOff").textContent = t.off; $("hBr").textContent = t.br; $("note").textContent = t.note;
+    $("call").textContent = t.call; $("wa").textContent = t.wa;
+
+    var keys = ["all"].concat(Object.keys(CATS));
+    $("tabs").innerHTML = keys.map(function (k) {
+      var name = k === "all" ? t.all : CATS[k][lang];
+      return '<button type="button" data-k="' + k + '" class="' + (k === cat ? "on" : "") + '">' + name + "</button>";
+    }).join("");
+
+    $("list").innerHTML = ITEMS.filter(function (i) { return cat === "all" || i.c === cat; }).map(function (i) {
+      return '<div class="item"><div><b>' + i[lang] + "</b><small>" + CATS[i.c][lang] + '</small></div><span class="price">' + i.p + " " + t.cur + "</span></div>";
+    }).join("");
+
+    $("offers").innerHTML = OFFERS.map(function (o) { return '<div class="offer">' + o[lang] + "</div>"; }).join("");
+    $("branches").innerHTML = BRANCHES.map(function (b) { return '<div class="branch"><b>' + b[lang] + "</b><small>" + b.h[lang] + "</small></div>"; }).join("");
+  }
+
+  $("tabs").addEventListener("click", function (e) {
+    if (e.target.dataset.k) { cat = e.target.dataset.k; render(); }
+  });
+  $("lang").addEventListener("click", function () { lang = lang === "ar" ? "en" : "ar"; render(); });
+  render();
+</script>
+</body>
+</html>
